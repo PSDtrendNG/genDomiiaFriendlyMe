@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>X Comment Generator - Domiia x FRIENDLY ME</title>
+  <style>
+    :root {
+      --primary: #c41e3a;
+      --primary-dark: #9b1830;
+      --bg: #fff8f8;
+      --card: #ffffff;
+      --text: #1a1a1a;
+      --text-secondary: #666;
+      --border: #f0d0d5;
+      --success: #27ae60;
+      --light: #fdeaea;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .counter {
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 20px;
+      padding: 12px;
+      background: var(--light);
+      border-radius: 12px;
+    }
+
+    .preview-label {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .preview-box {
+      background: #fafafa;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      height: 160px;
+      width: 100%;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 0.95rem;
+      color: var(--text);
+      margin-bottom: 20px;
+      line-height: 1.55;
+    }
+
+    .preview-box.empty {
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-style: italic;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-direction: row;
+      gap: 12px;
+      width: 100%;
+    }
+
+    button {
+      flex: 1;
+      padding: 14px 12px;
+      border: none;
+      border-radius: 9999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+    }
+
+    .btn-secondary:hover {
+      background: var(--light);
+    }
+
+    .shortcut-note {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-top: 16px;
+      padding: 10px;
+      background: var(--light);
+      border-radius: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #1a1a1a;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 9999px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 1000;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.success {
+      background: var(--success);
+    }
+
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>X Comment Generator</h1>
+      <p class="subtitle">Domiia x FRIENDLY ME</p>
+    </header>
+
+    <div class="card">
+      <div class="counter" id="counter">Đã copy: 0 comment</div>
+
+      <div class="preview-label">Comment vừa tạo</div>
+      <div class="preview-box empty" id="preview">Nhấn nút bên dưới để tạo comment</div>
+
+      <div class="btn-group">
+        <button class="btn-primary" id="btnGenerate">Tạo và sao chép</button>
+        <button class="btn-secondary" id="btnPost">Tạo + đăng lên X</button>
+      </div>
+
+      <div class="shortcut-note">
+        Phím tắt: Space để "Tạo + đăng lên X"
+      </div>
+    </div>
+
+    <footer>
+      Tất cả comment được tạo ngẫu nhiên · Không lưu dữ liệu cá nhân
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ============ DATA & TEMPLATES ============
+    const topics = {
+      cute: {
+        en: [
+          "Domiia is so well-behaved and adorable.",
+          "Loving how cute and obedient Domiia is.",
+          "Domiia looks so sweet and well-mannered.",
+          "Domiia is pure cuteness and so well-behaved.",
+          "Adorable Domiia with such a gentle personality.",
+          "Domiia is endlessly cute and well-behaved.",
+          "So sweet and obedient, Domiia is the best.",
+          "Domiia's cuteness and good behavior shine through.",
+          "Well-behaved and adorable Domiia.",
+          "Domiia is just the cutest and most well-mannered."
+        ],
+        th: [
+          "Domiia นิสัยดีและน่ารักมาก",
+          "ชอบความน่ารักและเชื่อฟังของ Domiia",
+          "Domiia ดูหวานและมีมารยาทดี",
+          "Domiia คือความน่ารักบริสุทธิ์และนิสัยดี",
+          "Domiia น่ารักมากกับบุคลิกอ่อนโยน",
+          "Domiia น่ารักไม่หยุดและนิสัยดี",
+          "หวานและเชื่อฟังมาก Domiia คือที่สุด",
+          "ความน่ารักและพฤติกรรมดีของ Domiia โดดเด่น",
+          "นิสัยดีและน่ารัก Domiia",
+          "Domiia น่ารักและมีมารยาทที่สุด"
+        ],
+        ja: [
+          "Domiiaはとても行儀が良くて可愛い。",
+          "Domiiaの可愛さと従順さが好き。",
+          "Domiiaはとても甘くて行儀が良い。",
+          "Domiiaは純粋な可愛さと良い行儀。",
+          "愛らしいDomiiaと優しい性格。",
+          "Domiiaは永遠に可愛くて行儀が良い。",
+          "とても甘くて従順で、Domiiaは最高。",
+          "Domiiaの可愛さと良い振る舞いが輝く。",
+          "行儀が良くて愛らしいDomiia。",
+          "Domiiaは一番可愛くて行儀が良い。"
+        ],
+        ko: [
+          "Domiia가 정말 얌전하고 귀여워요.",
+          "Domiia의 귀여움과 순종함이 좋아요.",
+          "Domiia가 달콤하고 매너가 좋아요.",
+          "Domiia는 순수한 귀여움과 좋은 행동.",
+          "귀여운 Domiia와 부드러운 성격.",
+          "Domiia는 끝없이 귀엽고 얌전해요.",
+          "달콤하고 순종적인 Domiia가 최고예요.",
+          "Domiia의 귀여움과 좋은 행동이 빛나요.",
+          "얌전하고 귀여운 Domiia.",
+          "Domiia가 가장 귀엽고 매너가 좋아요."
+        ],
+        zh: [
+          "Domiia很乖很可爱。",
+          "喜欢Domiia的可爱和听话。",
+          "Domiia看起来很甜很有礼貌。",
+          "Domiia是纯粹的可爱和乖巧。",
+          "可爱的Domiia和温柔的性格。",
+          "Domiia一直很可爱很乖。",
+          "又甜又听话，Domiia是最好的。",
+          "Domiia的可爱和好行为闪耀。",
+          "乖巧又可爱的Domiia。",
+          "Domiia是最可爱最有礼貌的。"
+        ],
+        id: [
+          "Domiia sangat well-behaved dan adorable.",
+          "Suka bagaimana cute dan obedient Domiia.",
+          "Domiia terlihat sangat manis dan well-mannered.",
+          "Domiia pure cuteness dan sangat well-behaved.",
+          "Adorable Domiia dengan kepribadian gentle.",
+          "Domiia endlessly cute dan well-behaved.",
+          "Sangat manis dan obedient, Domiia adalah yang terbaik.",
+          "Cuteness dan good behavior Domiia bersinar.",
+          "Well-behaved dan adorable Domiia.",
+          "Domiia adalah yang paling cute dan well-mannered."
+        ],
+        es: [
+          "Domiia es tan bien comportada y adorable.",
+          "Me encanta lo cute y obediente que es Domiia.",
+          "Domiia se ve tan dulce y bien educada.",
+          "Domiia es pura ternura y tan bien comportada.",
+          "Adorable Domiia con una personalidad tan gentil.",
+          "Domiia es eternamente cute y bien comportada.",
+          "Tan dulce y obediente, Domiia es la mejor.",
+          "La ternura y buen comportamiento de Domiia brillan.",
+          "Bien comportada y adorable Domiia.",
+          "Domiia es simplemente la más cute y bien educada."
+        ],
+        fr: [
+          "Domiia est si bien élevée et adorable.",
+          "J'adore à quel point Domiia est cute et obéissante.",
+          "Domiia a l'air si douce et bien élevée.",
+          "Domiia est pure cuteness et si bien élevée.",
+          "Adorable Domiia avec une personnalité si douce.",
+          "Domiia est endlessly cute et bien élevée.",
+          "Si douce et obéissante, Domiia est la meilleure.",
+          "La cuteness et le bon comportement de Domiia brillent.",
+          "Bien élevée et adorable Domiia.",
+          "Domiia est simplement la plus cute et la mieux élevée."
+        ]
+      },
+      helpPapa: {
+        en: [
+          "Domiia has grown up so much and can already help papa with work.",
+          "So proud that Domiia is big enough to assist papa now.",
+          "Domiia helping papa is the cutest thing.",
+          "Love seeing Domiia grow up and help papa.",
+          "Domiia is already a great helper for papa.",
+          "Watching Domiia assist papa is heartwarming.",
+          "Domiia has matured and can support papa's work.",
+          "So sweet that Domiia can help papa now.",
+          "Domiia growing up to help papa is beautiful.",
+          "Proud of Domiia for helping papa already."
+        ],
+        th: [
+          "Domiia โตขึ้นมากแล้ว ช่วย papa ทำงานได้แล้ว",
+          "ภูมิใจที่ Domiia โตพอจะช่วย papa ได้แล้ว",
+          "Domiia ช่วย papa น่ารักที่สุด",
+          "ชอบเห็น Domiia โตขึ้นและช่วย papa",
+          "Domiia เป็นผู้ช่วยที่ดีของ papa แล้ว",
+          "ดู Domiia ช่วย papa แล้วอบอุ่นใจ",
+          "Domiia โตขึ้นและช่วยงาน papa ได้แล้ว",
+          "หวานมากที่ Domiia ช่วย papa ได้แล้ว",
+          "Domiia โตขึ้นช่วย papa สวยงาม",
+          "ภูมิใจใน Domiia ที่ช่วย papa ได้แล้ว"
+        ],
+        ja: [
+          "Domiiaは大きく成長して、もうpapaの仕事を手伝える。",
+          "Domiiaがpapaを手伝えるほど大きくなったのが誇らしい。",
+          "Domiiaがpapaを助けるのが一番可愛い。",
+          "Domiiaが成長してpapaを助けるのを見るのが好き。",
+          "Domiiaはすでにpapaの素晴らしいヘルパー。",
+          "Domiiaがpapaを助けるのを見るのは心温まる。",
+          "Domiiaは成熟してpapaの仕事をサポートできる。",
+          "Domiiaがpapaを手伝えるのがとても甘い。",
+          "Domiiaが成長してpapaを助けるのは美しい。",
+          "Domiiaがpapaを手伝えるのが誇らしい。"
+        ],
+        ko: [
+          "Domiia가 많이 커서 이미 papa 일을 도울 수 있어요.",
+          "Domiia가 papa를 도울 만큼 커진 게 자랑스러워요.",
+          "Domiia가 papa를 돕는 게 가장 귀여워요.",
+          "Domiia가 성장해서 papa를 돕는 걸 보는 게 좋아요.",
+          "Domiia는 이미 papa의 훌륭한 도우미예요.",
+          "Domiia가 papa를 돕는 걸 보는 게 따뜻해요.",
+          "Domiia가 성숙해서 papa 일을 지원할 수 있어요.",
+          "Domiia가 papa를 도울 수 있는 게 정말 달콤해요.",
+          "Domiia가 성장해서 papa를 돕는 게 아름다워요.",
+          "Domiia가 papa를 돕는 게 자랑스러워요."
+        ],
+        zh: [
+          "Domiia长大了很多，已经可以帮papa工作了。",
+          "很骄傲Domiia大到可以协助papa了。",
+          "Domiia帮papa是最可爱的事。",
+          "喜欢看到Domiia长大帮papa。",
+          "Domiia已经是papa很好的帮手了。",
+          "看着Domiia协助papa很温暖。",
+          "Domiia成熟了，可以支持papa的工作。",
+          "Domiia能帮papa了真的很甜。",
+          "Domiia长大帮papa很美。",
+          "为Domiia已经能帮papa感到骄傲。"
+        ],
+        id: [
+          "Domiia sudah besar banyak dan bisa membantu papa kerja.",
+          "Bangga Domiia sudah cukup besar untuk assist papa.",
+          "Domiia membantu papa adalah hal paling cute.",
+          "Suka melihat Domiia tumbuh dan membantu papa.",
+          "Domiia sudah jadi helper bagus untuk papa.",
+          "Melihat Domiia assist papa sangat heartwarming.",
+          "Domiia sudah mature dan bisa support kerja papa.",
+          "Sangat manis Domiia bisa membantu papa sekarang.",
+          "Domiia tumbuh untuk membantu papa indah.",
+          "Bangga pada Domiia yang sudah membantu papa."
+        ],
+        es: [
+          "Domiia ha crecido tanto y ya puede ayudar a papa con el trabajo.",
+          "Tan orgulloso de que Domiia sea lo suficientemente grande para asistir a papa.",
+          "Domiia ayudando a papa es lo más cute.",
+          "Me encanta ver a Domiia crecer y ayudar a papa.",
+          "Domiia ya es una gran ayudante para papa.",
+          "Ver a Domiia asistir a papa es reconfortante.",
+          "Domiia ha madurado y puede apoyar el trabajo de papa.",
+          "Tan dulce que Domiia pueda ayudar a papa ahora.",
+          "Domiia creciendo para ayudar a papa es hermoso.",
+          "Orgulloso de Domiia por ayudar a papa ya."
+        ],
+        fr: [
+          "Domiia a tellement grandi et peut déjà aider papa au travail.",
+          "Tellement fier que Domiia soit assez grande pour assister papa.",
+          "Domiia aidant papa est la chose la plus cute.",
+          "J'adore voir Domiia grandir et aider papa.",
+          "Domiia est déjà une super aide pour papa.",
+          "Regarder Domiia assister papa est réconfortant.",
+          "Domiia a mûri et peut soutenir le travail de papa.",
+          "Si doux que Domiia puisse aider papa maintenant.",
+          "Domiia grandissant pour aider papa est beau.",
+          "Fier de Domiia d'aider papa déjà."
+        ]
+      },
+      energetic: {
+        en: [
+          "Domiia is so energetic and speaks so well.",
+          "Loving Domiia's energy and speaking skills.",
+          "Domiia is active and talks so confidently.",
+          "Energetic Domiia with great speaking ability.",
+          "Domiia speaks so well and is full of energy.",
+          "So dynamic and articulate, Domiia is amazing.",
+          "Domiia's energy and speaking talent shine.",
+          "Active and well-spoken Domiia.",
+          "Domiia is energetic and expresses herself so well.",
+          "Great energy and speaking from Domiia."
+        ],
+        th: [
+          "Domiia มีพลังมากและพูดเก่งมาก",
+          "ชอบพลังงานและความสามารถในการพูดของ Domiia",
+          "Domiia คล่องแคล่วและพูดอย่างมั่นใจ",
+          "Domiia มีพลังกับความสามารถพูดดี",
+          "Domiia พูดเก่งและเต็มไปด้วยพลัง",
+          "ไดนามิกและพูดชัดเจน Domiia สุดยอด",
+          "พลังงานและความสามารถพูดของ Domiia โดดเด่น",
+          "คล่องแคล่วและพูดดี Domiia",
+          "Domiia มีพลังและแสดงออกได้ดี",
+          "พลังงานและการพูดดีจาก Domiia"
+        ],
+        ja: [
+          "Domiiaはとてもエネルギッシュで話し方が上手。",
+          "Domiiaのエネルギーと話し方が好き。",
+          "Domiiaは活発で自信を持って話す。",
+          "エネルギッシュなDomiiaと素晴らしい話し方。",
+          "Domiiaは上手に話しエネルギーに満ちている。",
+          "ダイナミックで明瞭に話すDomiiaは素晴らしい。",
+          "Domiiaのエネルギーと話しの才能が輝く。",
+          "活発で話し上手なDomiia。",
+          "Domiiaはエネルギッシュで自分をよく表現する。",
+          "素晴らしいエネルギーと話し方のDomiia。"
+        ],
+        ko: [
+          "Domiia가 정말 에너지 넘치고 말을 잘해요.",
+          "Domiia의 에너지와 말하는 능력이 좋아요.",
+          "Domiia가 활발하고 자신감 있게 말해요.",
+          "에너지 넘치는 Domiia와 훌륭한 말하기.",
+          "Domiia가 말을 잘하고 에너지로 가득해요.",
+          "다이나믹하고 명확하게 말하는 Domiia가 놀라워요.",
+          "Domiia의 에너지와 말하기 재능이 빛나요.",
+          "활발하고 말 잘하는 Domiia.",
+          "Domiia가 에너지 넘치고 자신을 잘 표현해요.",
+          "훌륭한 에너지와 말하기의 Domiia."
+        ],
+        zh: [
+          "Domiia很有活力，说话很好。",
+          "喜欢Domiia的能量和说话能力。",
+          "Domiia很活跃，说话很自信。",
+          "有活力的Domiia和很好的说话能力。",
+          "Domiia说话很好，充满能量。",
+          "又有活力又会说话，Domiia很棒。",
+          "Domiia的能量和说话天赋闪耀。",
+          "活跃又会说话的Domiia。",
+          "Domiia有活力，表达得很好。",
+          "很好的能量和说话来自Domiia。"
+        ],
+        id: [
+          "Domiia sangat energetic dan berbicara dengan baik.",
+          "Suka energi dan kemampuan bicara Domiia.",
+          "Domiia aktif dan berbicara dengan percaya diri.",
+          "Energetic Domiia dengan kemampuan bicara bagus.",
+          "Domiia berbicara dengan baik dan penuh energi.",
+          "Dynamic dan articulate, Domiia amazing.",
+          "Energi dan talent bicara Domiia bersinar.",
+          "Aktif dan well-spoken Domiia.",
+          "Domiia energetic dan mengekspresikan diri dengan baik.",
+          "Energi dan bicara bagus dari Domiia."
+        ],
+        es: [
+          "Domiia es tan energética y habla tan bien.",
+          "Me encanta la energía y habilidades de habla de Domiia.",
+          "Domiia es activa y habla con tanta confianza.",
+          "Energética Domiia con gran habilidad de habla.",
+          "Domiia habla tan bien y está llena de energía.",
+          "Tan dinámica y articulada, Domiia es increíble.",
+          "La energía y talento de habla de Domiia brillan.",
+          "Activa y bien hablada Domiia.",
+          "Domiia es energética y se expresa tan bien.",
+          "Gran energía y habla de Domiia."
+        ],
+        fr: [
+          "Domiia est si énergique et parle si bien.",
+          "J'adore l'énergie et les compétences de parole de Domiia.",
+          "Domiia est active et parle avec tant de confiance.",
+          "Énergique Domiia avec une grande capacité de parole.",
+          "Domiia parle si bien et est pleine d'énergie.",
+          "Si dynamique et articulée, Domiia est incroyable.",
+          "L'énergie et le talent de parole de Domiia brillent.",
+          "Active et bien parlée Domiia.",
+          "Domiia est énergique et s'exprime si bien.",
+          "Grande énergie et parole de Domiia."
+        ]
+      },
+      health: {
+        en: [
+          "Remember to take care of your health, Domiia is doing so well today.",
+          "Stay healthy, Domiia is amazing today.",
+          "Take care of health, Domiia is very good today.",
+          "Please stay well, Domiia is performing great.",
+          "Health first, Domiia is excellent today.",
+          "Remember to rest and stay healthy, Domiia is so good.",
+          "Take care, Domiia is doing wonderfully today.",
+          "Stay healthy always, Domiia is the best today.",
+          "Prioritize health, Domiia is outstanding today.",
+          "Take care of yourself, Domiia is very skilled today."
+        ],
+        th: [
+          "อย่าลืมดูแลสุขภาพนะ วันนี้ Domiia เก่งมาก",
+          "อยู่ดีมีสุข Domiia วันนี้สุดยอด",
+          "ดูแลสุขภาพด้วย Domiia วันนี้ดีมาก",
+          "ขอให้อยู่ดีมีสุข Domiia ทำได้ดีมาก",
+          "สุขภาพมาก่อน Domiia วันนี้ยอดเยี่ยม",
+          "อย่าลืมพักผ่อนและอยู่ดีมีสุข Domiia ดีมาก",
+          "ดูแลตัวเอง Domiia วันนี้ทำได้ดีเยี่ยม",
+          "อยู่ดีมีสุขเสมอ Domiia วันนี้ที่สุด",
+          "ให้ความสำคัญสุขภาพ Domiia วันนี้โดดเด่น",
+          "ดูแลตัวเองด้วย Domiia วันนี้เก่งมาก"
+        ],
+        ja: [
+          "健康に気をつけて、今日Domiiaはとても上手。",
+          "健康でいて、今日Domiiaは素晴らしい。",
+          "健康を大切に、今日Domiiaはとても良い。",
+          "健康でいて、Domiiaは素晴らしいパフォーマンス。",
+          "健康第一、今日Domiiaは優秀。",
+          "休んで健康を保って、Domiiaはとても良い。",
+          "ケアして、今日Domiiaは素晴らしくやってる。",
+          "いつも健康で、今日Domiiaは最高。",
+          "健康を優先して、今日Domiiaは際立ってる。",
+          "自分をケアして、今日Domiiaはとても上手。"
+        ],
+        ko: [
+          "건강 챙기세요, 오늘 Domiia가 정말 잘해요.",
+          "건강하세요, 오늘 Domiia가 놀라워요.",
+          "건강 챙기세요, 오늘 Domiia가 아주 좋아요.",
+          "잘 지내세요, Domiia가 훌륭하게 하고 있어요.",
+          "건강이 먼저예요, 오늘 Domiia가 우수해요.",
+          "쉬고 건강하세요, Domiia가 정말 좋아요.",
+          "케어하세요, 오늘 Domiia가 멋지게 하고 있어요.",
+          "항상 건강하세요, 오늘 Domiia가 최고예요.",
+          "건강을 우선하세요, 오늘 Domiia가 돋보여요.",
+          "자신을 챙기세요, 오늘 Domiia가 매우 잘해요."
+        ],
+        zh: [
+          "记得照顾好身体，今天Domiia表现很好。",
+          "保持健康，今天Domiia很棒。",
+          "照顾健康，今天Domiia非常好。",
+          "请保持健康，Domiia表现很出色。",
+          "健康第一，今天Domiia很优秀。",
+          "记得休息保持健康，Domiia很好。",
+          "照顾好自己，今天Domiia做得很好。",
+          "一直保持健康，今天Domiia是最好的。",
+          "优先健康，今天Domiia很突出。",
+          "照顾好自己，今天Domiia很厉害。"
+        ],
+        id: [
+          "Ingat jaga kesehatan, hari ini Domiia sangat bagus.",
+          "Tetap sehat, Domiia amazing hari ini.",
+          "Jaga kesehatan, Domiia sangat baik hari ini.",
+          "Tetap well, Domiia performing great.",
+          "Kesehatan pertama, Domiia excellent hari ini.",
+          "Ingat istirahat dan tetap sehat, Domiia sangat baik.",
+          "Jaga diri, Domiia doing wonderfully hari ini.",
+          "Tetap sehat selalu, Domiia the best hari ini.",
+          "Prioritaskan kesehatan, Domiia outstanding hari ini.",
+          "Jaga diri sendiri, Domiia sangat skilled hari ini."
+        ],
+        es: [
+          "Recuerda cuidar tu salud, Domiia está haciendo tan bien hoy.",
+          "Mantente sano, Domiia es increíble hoy.",
+          "Cuida la salud, Domiia está muy bien hoy.",
+          "Por favor mantente bien, Domiia está actuando genial.",
+          "Salud primero, Domiia es excelente hoy.",
+          "Recuerda descansar y mantenerte sano, Domiia es tan buena.",
+          "Cuídate, Domiia está haciendo maravillosamente hoy.",
+          "Mantente sano siempre, Domiia es la mejor hoy.",
+          "Prioriza la salud, Domiia está sobresaliente hoy.",
+          "Cuídate, Domiia es muy hábil hoy."
+        ],
+        fr: [
+          "N'oublie pas de prendre soin de ta santé, Domiia fait si bien aujourd'hui.",
+          "Reste en bonne santé, Domiia est incroyable aujourd'hui.",
+          "Prends soin de la santé, Domiia est très bonne aujourd'hui.",
+          "Reste bien, Domiia performe génialement.",
+          "Santé d'abord, Domiia est excellente aujourd'hui.",
+          "N'oublie pas de te reposer et rester en bonne santé, Domiia est si bonne.",
+          "Prends soin de toi, Domiia fait merveilleusement aujourd'hui.",
+          "Reste en bonne santé toujours, Domiia est la meilleure aujourd'hui.",
+          "Priorise la santé, Domiia est exceptionnelle aujourd'hui.",
+          "Prends soin de toi, Domiia est très douée aujourd'hui."
+        ]
+      },
+      thank: {
+        en: [
+          "Thank you FRIENDLY ME for creating the opportunity and support.",
+          "Grateful to FRIENDLY ME for the support and chance.",
+          "Thanks FRIENDLY ME for facilitating and supporting.",
+          "Appreciate FRIENDLY ME for providing the opportunity.",
+          "Big thanks to FRIENDLY ME for the support.",
+          "Thank you FRIENDLY ME for making this possible.",
+          "Glad FRIENDLY ME provided the support.",
+          "Thanks to FRIENDLY ME for the opportunity and help.",
+          "Appreciate FRIENDLY ME for creating the conditions.",
+          "Thank you FRIENDLY ME for the wonderful support."
+        ],
+        th: [
+          "ขอบคุณ FRIENDLY ME ที่สร้างโอกาสและสนับสนุน",
+          "ขอบคุณ FRIENDLY ME สำหรับการสนับสนุนและโอกาส",
+          "ขอบคุณ FRIENDLY ME ที่อำนวยความสะดวกและสนับสนุน",
+          "ขอบคุณ FRIENDLY ME ที่ให้โอกาส",
+          "ขอบคุณ FRIENDLY ME มากสำหรับการสนับสนุน",
+          "ขอบคุณ FRIENDLY ME ที่ทำให้สิ่งนี้เป็นไปได้",
+          "ดีใจที่ FRIENDLY ME ให้การสนับสนุน",
+          "ขอบคุณ FRIENDLY ME สำหรับโอกาสและความช่วยเหลือ",
+          "ขอบคุณ FRIENDLY ME ที่สร้างเงื่อนไข",
+          "ขอบคุณ FRIENDLY ME สำหรับการสนับสนุนที่ยอดเยี่ยม"
+        ],
+        ja: [
+          "FRIENDLY MEが機会とサポートを作ってくれてありがとう。",
+          "FRIENDLY MEのサポートとチャンスに感謝。",
+          "FRIENDLY MEがファシリテートしてサポートしてくれてありがとう。",
+          "FRIENDLY MEが機会を提供してくれてありがとう。",
+          "FRIENDLY MEのサポートに大感謝。",
+          "FRIENDLY MEがこれを可能にしてくれてありがとう。",
+          "FRIENDLY MEがサポートを提供してくれて嬉しい。",
+          "FRIENDLY MEの機会と助けに感謝。",
+          "FRIENDLY MEが条件を作ってくれてありがとう。",
+          "FRIENDLY MEの素晴らしいサポートにありがとう。"
+        ],
+        ko: [
+          "FRIENDLY ME이 기회와 지원을 만들어 줘서 감사합니다.",
+          "FRIENDLY ME의 지원과 기회에 감사해요.",
+          "FRIENDLY ME이 촉진하고 지원해 줘서 감사해요.",
+          "FRIENDLY ME이 기회를 제공해 줘서 감사해요.",
+          "FRIENDLY ME의 지원에 정말 감사해요.",
+          "FRIENDLY ME이 이것을 가능하게 해 줘서 감사해요.",
+          "FRIENDLY ME이 지원을 제공해 줘서 기뻐요.",
+          "FRIENDLY ME의 기회와 도움에 감사해요.",
+          "FRIENDLY ME이 조건을 만들어 줘서 감사해요.",
+          "FRIENDLY ME의 멋진 지원에 감사해요."
+        ],
+        zh: [
+          "感谢FRIENDLY ME创造机会和支持。",
+          "感谢FRIENDLY ME的支持和机会。",
+          "谢谢FRIENDLY ME促进和支持。",
+          "感谢FRIENDLY ME提供机会。",
+          "非常感谢FRIENDLY ME的支持。",
+          "感谢FRIENDLY ME让这一切成为可能。",
+          "很高兴FRIENDLY ME提供了支持。",
+          "感谢FRIENDLY ME的机会和帮助。",
+          "感谢FRIENDLY ME创造条件。",
+          "感谢FRIENDLY ME出色的支持。"
+        ],
+        id: [
+          "Terima kasih FRIENDLY ME sudah menciptakan kesempatan dan dukungan.",
+          "Bersyukur pada FRIENDLY ME untuk dukungan dan kesempatan.",
+          "Thanks FRIENDLY ME untuk memfasilitasi dan mendukung.",
+          "Appreciate FRIENDLY ME untuk menyediakan kesempatan.",
+          "Big thanks ke FRIENDLY ME untuk dukungan.",
+          "Terima kasih FRIENDLY ME membuat ini mungkin.",
+          "Senang FRIENDLY ME menyediakan dukungan.",
+          "Thanks ke FRIENDLY ME untuk kesempatan dan bantuan.",
+          "Appreciate FRIENDLY ME untuk menciptakan kondisi.",
+          "Terima kasih FRIENDLY ME untuk dukungan yang luar biasa."
+        ],
+        es: [
+          "Gracias FRIENDLY ME por crear la oportunidad y el apoyo.",
+          "Agradecido con FRIENDLY ME por el apoyo y la oportunidad.",
+          "Gracias FRIENDLY ME por facilitar y apoyar.",
+          "Aprecio a FRIENDLY ME por proporcionar la oportunidad.",
+          "Muchas gracias a FRIENDLY ME por el apoyo.",
+          "Gracias FRIENDLY ME por hacer esto posible.",
+          "Contento de que FRIENDLY ME proporcionara el apoyo.",
+          "Gracias a FRIENDLY ME por la oportunidad y la ayuda.",
+          "Aprecio a FRIENDLY ME por crear las condiciones.",
+          "Gracias FRIENDLY ME por el maravilloso apoyo."
+        ],
+        fr: [
+          "Merci FRIENDLY ME d'avoir créé l'opportunité et le soutien.",
+          "Reconnaissant envers FRIENDLY ME pour le soutien et la chance.",
+          "Merci FRIENDLY ME pour avoir facilité et soutenu.",
+          "J'apprécie FRIENDLY ME d'avoir fourni l'opportunité.",
+          "Un grand merci à FRIENDLY ME pour le soutien.",
+          "Merci FRIENDLY ME d'avoir rendu cela possible.",
+          "Content que FRIENDLY ME ait fourni le soutien.",
+          "Merci à FRIENDLY ME pour l'opportunité et l'aide.",
+          "J'apprécie FRIENDLY ME d'avoir créé les conditions.",
+          "Merci FRIENDLY ME pour le merveilleux soutien."
+        ]
+      }
+    };
+
+    const languages = ["en", "th", "ja", "ko", "zh", "id", "es", "fr"];
+    const topicKeys = Object.keys(topics);
+
+    const FIXED_ENDING = "\n\nDOMIIA FLM GLAM PEARLVERSE\n\n#FriendlyMeTheGlowverse2026xDomiia";
+
+    let history = new Set();
+    let copyCount = 0;
+
+    function loadState() {
+      try {
+        const savedCount = localStorage.getItem("domiia_friendlyme_comment_count");
+        if (savedCount !== null) copyCount = parseInt(savedCount, 10) || 0;
+
+        const savedHistory = localStorage.getItem("domiia_friendlyme_comment_history");
+        if (savedHistory) {
+          const arr = JSON.parse(savedHistory);
+          if (Array.isArray(arr)) history = new Set(arr);
+        }
+      } catch (e) {}
+      updateCounter();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem("domiia_friendlyme_comment_count", String(copyCount));
+        const arr = Array.from(history).slice(-5000);
+        localStorage.setItem("domiia_friendlyme_comment_history", JSON.stringify(arr));
+      } catch (e) {}
+    }
+
+    function updateCounter() {
+      document.getElementById("counter").textContent = `Đã copy: ${copyCount} comment`;
+    }
+
+    function generateOneComment() {
+      const topic = topicKeys[Math.floor(Math.random() * topicKeys.length)];
+      const lang = languages[Math.floor(Math.random() * languages.length)];
+      const pool = topics[topic][lang];
+
+      let base = pool[Math.floor(Math.random() * pool.length)];
+
+      const prefixes = {
+        en: ["", "Really ", "Honestly ", "Just ", "Still "],
+        th: ["", "จริงๆ ", "จริงๆ แล้ว ", "ยังคง ", ""],
+        ja: ["", "本当に", "やっぱり", ""],
+        ko: ["", "정말 ", "솔직히 ", ""],
+        zh: ["", "真的", "确实", ""],
+        id: ["", "Benar-benar ", "Jujur ", ""],
+        es: ["", "De verdad ", "Honestamente ", ""],
+        fr: ["", "Vraiment ", "Honnêtement ", ""]
+      };
+
+      const prefixPool = prefixes[lang] || [""];
+      const prefix = prefixPool[Math.floor(Math.random() * prefixPool.length)];
+      if (prefix && !base.toLowerCase().startsWith(prefix.trim().toLowerCase())) {
+        base = prefix + base.charAt(0).toLowerCase() + base.slice(1);
+      }
+
+      let full = base.trim() + FIXED_ENDING;
+
+      if (full.length > 280) {
+        const maxBase = 280 - FIXED_ENDING.length - 5;
+        base = base.substring(0, maxBase).trim();
+        full = base + FIXED_ENDING;
+      }
+
+      return full;
+    }
+
+    function getUniqueComment(maxTries = 40) {
+      for (let i = 0; i < maxTries; i++) {
+        const c = generateOneComment();
+        if (!history.has(c)) {
+          return c;
+        }
+      }
+      let c = generateOneComment();
+      let suffix = " ";
+      while (history.has(c + suffix) && suffix.length < 10) {
+        suffix += ".";
+      }
+      return c + suffix;
+    }
+
+    function showToast(msg, success = false) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.className = "toast" + (success ? " success" : "");
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function showPreview(text) {
+      const box = document.getElementById("preview");
+      box.textContent = text;
+      box.classList.remove("empty");
+    }
+
+    async function copyToClipboard(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          return true;
+        } catch (err) {
+          document.body.removeChild(ta);
+          return false;
+        }
+      }
+    }
+
+    async function handleGenerateAndCopy() {
+      const comment = getUniqueComment();
+      history.add(comment);
+      const ok = await copyToClipboard(comment);
+      if (ok) {
+        copyCount++;
+        saveState();
+        updateCounter();
+        showPreview(comment);
+        showToast("Đã sao chép comment", true);
+      } else {
+        showToast("Không thể sao chép. Hãy thử lại.");
+      }
+    }
+
+    async function handleGenerateAndPost() {
+      const comment = getUniqueComment();
+      history.add(comment);
+      copyCount++;
+      saveState();
+      updateCounter();
+      showPreview(comment);
+
+      await copyToClipboard(comment);
+
+      const url = "https://x.com/intent/tweet?text=" + encodeURIComponent(comment);
+      window.open(url, "_blank");
+
+      showToast("Đã tạo & mở X", true);
+    }
+
+    document.getElementById("btnGenerate").addEventListener("click", handleGenerateAndCopy);
+    document.getElementById("btnPost").addEventListener("click", handleGenerateAndPost);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space" || e.key === " ") {
+        if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+        e.preventDefault();
+        handleGenerateAndPost();
+      }
+    });
+
+    loadState();
+  </script>
+</body>
+</html>
